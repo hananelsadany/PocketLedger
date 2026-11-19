@@ -12,6 +12,11 @@
   },
   "files": [
     { "kind": "folder", "path": "PocketLedger", "target-membership": [ "PocketLedger" ] },
+    { "kind": "folder", "path": "PocketLedgerTests", "target-membership": [ "PocketLedger" ] },
+    { "kind": "folder", "path": "PocketLedgerUITests", "target-membership": [ "PocketLedger" ] },
+    { "kind": "folder", "path": "fastlane", "target-membership": [ "PocketLedger" ] },
+    { "kind": "folder", "path": "docs", "target-membership": [ "PocketLedger" ] },
+    { "path": "README.md", "target-membership": [ "PocketLedger/resources" ] },
     {
       "kind": "group",
       "name": "Products",
