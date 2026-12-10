@@ -7,6 +7,7 @@
 
 import Combine
 import Foundation
+import SwiftUI
 
 final class TransactionsViewModel : ObservableObject {
     @Published private(set) var state : LoadState = .idle
@@ -64,4 +65,17 @@ final class TransactionsViewModel : ObservableObject {
             }
         
     }
+}
+
+struct MockTransactionRepository: TransactionRepository {
+    var items: [Transaction] = [Transaction(title: "Preview coffee", amount: -3)]
+
+    func fetchTransactions() -> AnyPublisher<[Transaction], Error> {
+        Just(items).setFailureType(to: Error.self).eraseToAnyPublisher()
+    }
+    func fetchTransactionAsync() async throws -> [Transaction] { items }
+}
+
+#Preview {
+    TransactionsScreen(store: TransactionStore(), repository: MockTransactionRepository())
 }
