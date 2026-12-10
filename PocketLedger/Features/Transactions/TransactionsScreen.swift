@@ -3,12 +3,14 @@ import SwiftUI
 struct TransactionsScreen: View {
     let store: TransactionStore
     @StateObject private var search: SearchModel
+    @StateObject private var viewModel : TransactionsViewModel
     @State private var filter: TransactionFilter = .all
     @State private var showingAdd = false
-    @State private var showingMin = false
-    init(store: TransactionStore) {
+    
+    init(store: TransactionStore, repository : TransactionRepository) {
         self.store = store
         _search = StateObject(wrappedValue: SearchModel(store: store))
+        _viewModel = StateObject(wrappedValue: TransactionsViewModel(store: store, repo: repository))
     }
 
     // Derived, never stored: search first, then the segmented filter.
@@ -31,9 +33,25 @@ struct TransactionsScreen: View {
                 }
             }
             .overlay {
-                if visibleItems.isEmpty {
-                    ContentUnavailableView("No transactions", systemImage: "tray")
+                switch viewModel.state {
+                case .idle, .loading:
+                    ProgressView("Loading…")
+                case .failed(let message):
+                    ContentUnavailableView {
+                        Label("Couldn't load", systemImage: "wifi.slash")
+                    } description: {
+                        Text(message)
+                    } actions: {
+                        Button("Retry") { viewModel.load() }
+                    }
+                case .loaded:
+                    if visibleItems.isEmpty {
+                        ContentUnavailableView("No transactions", systemImage: "tray")
+                    }
                 }
+            }
+            .onAppear {
+                if viewModel.state == .idle { viewModel.load() }
             }
             .navigationTitle("Transactions")
             .navigationDestination(for: Transaction.ID.self) { id in
@@ -55,14 +73,8 @@ struct TransactionsScreen: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Add", systemImage: "plus") { showingAdd = true }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("min", systemImage: "min") { showingMin = true }
-                }
             }
             .sheet(isPresented: $showingAdd) {
-                AddTransactionView(store: store)
-            }
-            .sheet(isPresented: $showingMin) {
                 AddTransactionView(store: store)
             }
         }

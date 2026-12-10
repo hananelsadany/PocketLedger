@@ -2,13 +2,14 @@ import SwiftUI
 
 struct RootView: View {
     let store: TransactionStore
+    let repository: TransactionRepository
 
     var body: some View {
         TabView {
             DashboardScreen(store: store)
                 .tabItem { Label("Dashboard", systemImage: "chart.pie") }
 
-            TransactionsScreen(store: store)
+            TransactionsScreen(store: store ,repository : repository )
                 .tabItem { Label("Transactions", systemImage: "list.bullet") }
 
             SignupView()
