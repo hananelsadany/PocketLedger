@@ -45,6 +45,8 @@ final class TransactionsViewModel : ObservableObject {
         case success([Transaction])
         case fail(String)
     }
+    
+    //combine version
     func load() {
         guard state != .loading else { return }
         state = .loading
@@ -65,6 +67,20 @@ final class TransactionsViewModel : ObservableObject {
             }
         
     }
+    
+    //async version
+    @MainActor
+    func loadAsync() async {
+        guard state != .loading else { return }
+        state = .loading
+        do {
+            store.items = try await repo.fetchTransactionAsync()
+            state = .loaded
+        } catch {
+            state = .failed(error.localizedDescription)
+        }
+    }
+    
 }
 
 struct MockTransactionRepository: TransactionRepository {

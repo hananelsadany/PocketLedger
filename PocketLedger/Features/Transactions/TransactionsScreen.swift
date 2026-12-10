@@ -50,8 +50,8 @@ struct TransactionsScreen: View {
                     }
                 }
             }
-            .onAppear {
-                if viewModel.state == .idle { viewModel.load() }
+            .task {
+                if viewModel.state == .idle { await viewModel.loadAsync() }
             }
             .navigationTitle("Transactions")
             .navigationDestination(for: Transaction.ID.self) { id in
